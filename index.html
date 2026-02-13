@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desert Vibe Check 🌴</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c2d12 50%, #581c87 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fbbf24, #f472b6, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .question {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateX(8px);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f472b6, #a78bfa);
+            border: none;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 18px 32px;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(244, 114, 182, 0.4);
+        }
+
+        .progress {
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .result {
+            text-align: center;
+        }
+
+        .result-emoji {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .result-title {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .result-desc {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .share-buttons button {
+            flex: 1;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .emoji {
+            font-size: 1.4rem;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="card">
+            <h1>🌴 Desert Vibe Check</h1>
+            <p class="subtitle">
+                Which Palm Springs neighborhood are you? Answer 8 quick questions to find your perfect desert match. 
+                <br><br>
+                No wrong answers, just vibes ✨
+            </p>
+            <button class="btn-primary" onclick="startQuiz()">Let's Go 🌈</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="card hidden">
+            <div class="progress" id="progress"></div>
+            <div id="question-container"></div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="card hidden">
+            <div class="result">
+                <div class="result-emoji" id="result-emoji"></div>
+                <div class="result-title" id="result-title"></div>
+                <div class="result-desc" id="result-desc"></div>
+                <div class="share-buttons">
+                    <button class="btn-primary" onclick="shareResult()">📋 Share Result</button>
+                    <button class="btn-primary" onclick="resetQuiz()">🔄 Play Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Pick your perfect Saturday:",
+                options: [
+                    { text: "🏊 Pool party with the girls", scores: { uptown: 2, arenas: 1 } },
+                    { text: "🎨 Gallery hopping and lattes", scores: { downtown: 2, design: 1 } },
+                    { text: "🏜️ Hiking then brunch", scores: { movie: 2, tahquitz: 1 } },
+                    { text: "🛍️ Shopping and martinis", scores: { design: 2, uptown: 1 } }
+                ]
+            },
+            {
+                q: "Your aesthetic is:",
+                options: [
+                    { text: "✨ Maximalist glamour", scores: { uptown: 2 } },
+                    { text: "🏛️ Mid-century modern", scores: { design: 2 } },
+                    { text: "🌵 Desert minimalist", scores: { tahquitz: 2 } },
+                    { text: "🎭 Eclectic and artsy", scores: { downtown: 2 } }
+                ]
+            },
+            {
+                q: "Ideal night out:",
+                options: [
+                    { text: "🍸 Fancy cocktails and dancing", scores: { arenas: 2, uptown: 1 } },
+                    { text: "🎬 Movie and chill vibes", scores: { movie: 2 } },
+                    { text: "🍷 Wine bar with good convo", scores: { downtown: 2 } },
+                    { text: "🏡 Honestly? Staying in", scores: { tahquitz: 2 } }
+                ]
+            },
+            {
+                q: "Your social battery:",
+                options: [
+                    { text: "💯 Life of the party always", scores: { arenas: 2, uptown: 1 } },
+                    { text: "🎉 Love hosting small gatherings", scores: { uptown: 2, design: 1 } },
+                    { text: "☕ Quality over quantity", scores: { downtown: 2 } },
+                    { text: "🧘 Introvert and proud", scores: { tahquitz: 2, movie: 1 } }
+                ]
+            },
+            {
+                q: "Vacation mode:",
+                options: [
+                    { text: "🏖️ All-inclusive resort", scores: { uptown: 2 } },
+                    { text: "🏛️ Boutique hotel with history", scores: { design: 2, downtown: 1 } },
+                    { text: "🎪 Somewhere totally random", scores: { arenas: 2 } },
+                    { text: "⛺ Off-grid adventure", scores: { tahquitz: 2, movie: 1 } }
+                ]
+            },
+            {
+                q: "Your love language:",
+                options: [
+                    { text: "💝 Quality time", scores: { movie: 2, downtown: 1 } },
+                    { text: "🎁 Gifts (giving or getting)", scores: { design: 2, uptown: 1 } },
+                    { text: "💬 Words of affirmation", scores: { arenas: 2 } },
+                    { text: "🤝 Acts of service", scores: { tahquitz: 2 } }
+                ]
+            },
+            {
+                q: "Coffee order:",
+                options: [
+                    { text: "☕ Black coffee, simple", scores: { tahquitz: 2 } },
+                    { text: "🥤 Iced oat milk latte", scores: { downtown: 2, design: 1 } },
+                    { text: "🍵 Matcha or tea actually", scores: { movie: 2 } },
+                    { text: "🍹 Whatever's most extra", scores: { arenas: 2, uptown: 1 } }
+                ]
+            },
+            {
+                q: "Dream dinner guest:",
+                options: [
+                    { text: "🎤 Drag superstar", scores: { arenas: 2 } },
+                    { text: "🎨 Famous designer", scores: { design: 2 } },
+                    { text: "📚 Bestselling author", scores: { downtown: 2, movie: 1 } },
+                    { text: "🧘 Wellness guru", scores: { tahquitz: 2 } }
+                ]
+            }
+        ];
+
+        const neighborhoods = {
+            uptown: {
+                emoji: "💎",
+                title: "Uptown Design District",
+                desc: "You're polished, fabulous, and always on-trend. You appreciate the finer things but keep it fun. Your grid is immaculate and your taste is impeccable. Brunch is a lifestyle, not a meal."
+            },
+            arenas: {
+                emoji: "🌟",
+                title: "Arenas Road",
+                desc: "You're the main character and you know it. Bold, social, and unapologetically extra. You collect friends like Pokémon and your calendar is always booked. The party starts when you arrive."
+            },
+            downtown: {
+                emoji: "🎨",
+                title: "Downtown Palm Springs",
+                desc: "You're the cool creative type. Thursday night VillageFest is your vibe. You love local spots, good conversation, and you probably have strong opinions about coffee. Authenticity over everything."
+            },
+            design: {
+                emoji: "🏛️",
+                title: "Historic Tennis Club",
+                desc: "Classic taste meets modern sensibility. You appreciate architecture, design, and things with a story. You're sophisticated without being stuffy. Your aesthetic has a Pinterest board."
+            },
+            movie: {
+                emoji: "🎬",
+                title: "Movie Colony",
+                desc: "Old Hollywood glamour meets laid-back desert vibes. You're effortlessly cool and a little mysterious. You value privacy and quality time. Your style is timeless, not trendy."
+            },
+            tahquitz: {
+                emoji: "🏜️",
+                title: "Tahquitz River Estates",
+                desc: "You're grounded, authentic, and connected to nature. You chose the desert for the peace, not the party. Sunsets and stargazing > nightlife. Your vibe is zen with a hint of adventure."
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = {
+            uptown: 0,
+            arenas: 0,
+            downtown: 0,
+            design: 0,
+            movie: 0,
+            tahquitz: 0
+        };
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            const progress = document.getElementById('progress');
+            const container = document.getElementById('question-container');
+            
+            progress.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+            
+            container.innerHTML = `
+                <div class="question">
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="selectAnswer(${idx})">${opt.text}</button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectAnswer(idx) {
+            const option = questions[currentQuestion].options[idx];
+            
+            // Add scores
+            for (let [hood, points] of Object.entries(option.scores || {})) {
+                scores[hood] += points;
+            }
+            
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            // Find highest scoring neighborhood
+            let maxScore = 0;
+            let result = 'downtown';
+            
+            for (let [hood, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    result = hood;
+                }
+            }
+            
+            const neighborhood = neighborhoods[result];
+            
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('result-emoji').textContent = neighborhood.emoji;
+            document.getElementById('result-title').textContent = neighborhood.title;
+            document.getElementById('result-desc').textContent = neighborhood.desc;
+            
+            // Store result
+            localStorage.setItem('lastResult', JSON.stringify({
+                hood: result,
+                date: new Date().toDateString()
+            }));
+        }
+
+        function shareResult() {
+            const title = document.getElementById('result-title').textContent;
+            const emoji = document.getElementById('result-emoji').textContent;
+            const text = `I'm ${emoji} ${title}!\n\nTake the Desert Vibe Check: game.nsprd.com 🌴`;
+            
+            if (navigator.share) {
+                navigator.share({ text }).catch(() => copyToClipboard(text));
+            } else {
+                copyToClipboard(text);
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const original = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => btn.textContent = original, 2000);
+            });
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            scores = {
+                uptown: 0,
+                arenas: 0,
+                downtown: 0,
+                design: 0,
+                movie: 0,
+                tahquitz: 0
+            };
+            
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        // Check for returning user
+        window.onload = () => {
+            const lastResult = localStorage.getItem('lastResult');
+            if (lastResult) {
+                const data = JSON.parse(lastResult);
+                console.log(`Welcome back! Last result: ${data.hood} on ${data.date}`);
+            }
+        };
+    </script>
+</body>
+</html>
